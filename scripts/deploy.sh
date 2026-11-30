@@ -2,8 +2,8 @@
 set -e
 
 APP_DIR="/home/ardan/schoolstore"
-SESSION_NAME="app-session"
-START_CMD="npm run start" # Sesuaikan dengan stack Anda
+SESSION_NAME="schoolstore-session"
+START_CMD="source venv/bin/activate && python run.py"
 
 cd "$APP_DIR"
 
@@ -11,9 +11,14 @@ cd "$APP_DIR"
 git fetch origin main
 git reset --hard origin/main
 
-# Install dependensi & build (sesuaikan dengan proyek)
-npm ci
-npm run build
+# Aktifkan venv & install dependensi
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Jalankan migrasi database jika memakai Flask-Migrate (opsional)
+if [ -d "migrations" ]; then
+  flask db upgrade || true
+fi
 
 # Kelola sesi tmux
 if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
