@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-APP_DIR="$HOME/apps/nama-proyek"
+APP_DIR="/home/ardan/schoolstore"
 SESSION_NAME="app-session"
 START_CMD="npm run start" # Sesuaikan dengan stack Anda
 
