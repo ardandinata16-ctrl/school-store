@@ -18,10 +18,13 @@ fi
 
 START_CMD="$APP_DIR/venv/bin/python $APP_DIR/run.py"
 
+# Kelola sesi tmux (bersihkan sesi lama jika ada, lalu buat baru)
 if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
-  tmux send-keys -t "$SESSION_NAME" C-c
-  sleep 2
-  tmux send-keys -t "$SESSION_NAME" "$START_CMD" C-m
-else
-  tmux new-session -d -s "$SESSION_NAME" "$START_CMD"
+  echo "Stopping existing tmux session: $SESSION_NAME"
+  tmux kill-session -t "$SESSION_NAME"
 fi
+
+echo "Creating new tmux session: $SESSION_NAME"
+tmux new-session -d -s "$SESSION_NAME" "$START_CMD"
+sleep 2
+tmux has-session -t "$SESSION_NAME"
