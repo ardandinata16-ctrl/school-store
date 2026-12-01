@@ -9,32 +9,35 @@ cd "$APP_DIR"
 git fetch origin main
 git reset --hard origin/main
 
-# Buat venv jika belum ada, lalu install dependensi ke dalam venv
 if [ ! -d "venv" ]; then
   python3 -m venv venv
 fi
 ./venv/bin/pip install --upgrade pip
 ./venv/bin/pip install -r requirements.txt
 
-# Jalankan migrasi database jika folder migrations ada
 if [ -d "migrations" ]; then
   set -a
   [ -f ".env" ] && . ./.env
   set +a
-  ./venv/bin/flask db upgrade || true
+  ./venv/bin/flask db upgrade
 fi
 
+mkdir -p "$APP_DIR/logs"
 unset TMUX || true
 
-START_CMD="cd '$APP_DIR' && set -a && [ -f .env ] && . ./.env && set +a && exec '$APP_DIR/venv/bin/python' '$APP_DIR/run.py'"
+tmux kill-session -t "$SESSION_NAME" 2>/dev/null || true
 
-# Kelola sesi tmux (bersihkan sesi lama jika ada, lalu buat baru)
-if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
-  echo "Stopping existing tmux session: $SESSION_NAME"
-  tmux kill-session -t "$SESSION_NAME"
-fi
+# Jalankan lewat skrip runner terpisah agar tidak bentrok kutip di tmux
+cat << 'EOF' > "$APP_DIR/.run_app.sh"
+#!/usr/bin/env bash
+cd /home/ardan/schoolstore
+set -a
+[ -f .env ] && . ./.env
+set +a
+exec /home/ardan/schoolstore/venv/bin/python /home/ardan/schoolstore/run.py >> /home/ardan/schoolstore/logs/app.log 2>&1
+EOF
+chmod +x "$APP_DIR/.run_app.sh"
 
-echo "Creating new tmux session: $SESSION_NAME"
-tmux new-session -d -s "$SESSION_NAME" "bash -c \"$START_CMD; CODE=\\\$?; echo ''; echo '--- Process exited with code: '\$CODE' ---'; exec bash\""
+tmux new-session -d -s "$SESSION_NAME" "$APP_DIR/.run_app.sh"
 sleep 2
-tmux has-session -t "$SESSION_NAME"
+tmux ls
