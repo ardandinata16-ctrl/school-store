@@ -163,7 +163,9 @@ FONNTE_TOKEN=your-fonnte-token
 FONNTE_API_URL=https://api.fonnte.com/send
 ```
 
-The receipt includes the order number, purchased items, total, and paid status.
+When a cashier marks an order paid, the app generates a PDF receipt containing
+the order number, buyer, purchased items, total, and paid status, then uploads
+it directly to Fonnte as a WhatsApp attachment. No public receipt URL is needed.
 If delivery fails, the order remains paid and a cashier can retry sending the
 receipt from the orders page after correcting the Fonnte configuration.
 

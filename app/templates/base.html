@@ -92,7 +92,16 @@
         {% else %}
           <a href="{{ url_for('auth.login') }}" class="btn btn--outline btn--sm">Login Staf</a>
         {% endif %}
-        <a href="{{ url_for('orders.history') }}" class="btn btn--ghost btn--sm">Pesanan</a>
+        <a href="{{ url_for('orders.history') }}" class="btn btn--ghost btn--sm"
+           aria-label="Pesanan">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 3h14v18l-3-2-4 2-4-2-3 2z"/>
+            <path d="M9 8h6M9 12h6M9 16h3"/>
+          </svg>
+          <span class="navbar__orders-label">Pesanan</span>
+        </a>
 
         <!-- Mobile hamburger -->
         <button class="navbar__hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">

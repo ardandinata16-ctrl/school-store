@@ -2,8 +2,9 @@ import json
 import os
 import tempfile
 import unittest
+from email import policy
+from email.parser import BytesParser
 from unittest.mock import patch
-from urllib.parse import parse_qs
 
 from app import create_app
 from app.extensions import db
@@ -79,7 +80,7 @@ class WhatsAppReceiptTests(unittest.TestCase):
             session['_user_id'] = str(user_id)
             session['_fresh'] = True
 
-    def test_receipt_contains_order_items_total_and_paid_status(self):
+    def test_receipt_uploads_pdf_with_order_items_total_and_paid_status(self):
         with self.app.app_context():
             order_id, _ = self._create_order(paid=True)
 
@@ -99,13 +100,34 @@ class WhatsAppReceiptTests(unittest.TestCase):
             ) as open_url:
                 send_whatsapp_receipt(db.session.get(Order, order_id))
 
-            payload = parse_qs(open_url.call_args.args[0].data.decode('utf-8'))
-            message = payload['message'][0]
-            self.assertEqual(payload['target'], ['628123456789'])
-            self.assertIn(f'#{order_id}', message)
-            self.assertIn('Buku Tulis x 2', message)
-            self.assertIn('Total bayar: Rp 50.000', message)
-            self.assertIn('Status: LUNAS', message)
+            request = open_url.call_args.args[0]
+            self.assertTrue(
+                request.get_header('Content-type').startswith('multipart/form-data;')
+            )
+            envelope = BytesParser(policy=policy.default).parsebytes(
+                b'MIME-Version: 1.0\r\nContent-Type: '
+                + request.get_header('Content-type').encode('ascii')
+                + b'\r\n\r\n'
+                + request.data
+            )
+            parts = {
+                part.get_param('name', header='content-disposition'): part
+                for part in envelope.iter_parts()
+            }
+            self.assertEqual(parts['target'].get_content(), '628123456789')
+            self.assertIn('Detail pesanan terlampir', parts['message'].get_content())
+            self.assertIn(f'#{order_id}', parts['message'].get_content())
+            self.assertEqual(
+                parts['file'].get_filename(),
+                f'struk-pesanan-{order_id}.pdf',
+            )
+            pdf_data = parts['file'].get_payload(decode=True)
+            self.assertTrue(pdf_data.startswith(b'%PDF-1.4'))
+            self.assertIn(b'Buku Tulis x 2', pdf_data)
+            self.assertIn(b'Total bayar: Rp 50.000', pdf_data)
+            self.assertIn(b'Status: LUNAS', pdf_data)
+
+            self.assertEqual(request.get_header('Authorization'), 'fonnte-test-token')
 
     def test_approving_payment_sends_receipt_and_is_idempotent(self):
         with self.app.app_context():

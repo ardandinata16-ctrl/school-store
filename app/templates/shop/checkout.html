@@ -95,41 +95,43 @@
     <aside aria-label="Order review">
       <div class="card">
         <h2 class="card__title">🧾 Ringkasan Pesanan</h2>
-        <table class="order-summary-table" aria-label="Items to purchase">
-          <thead>
-            <tr>
-              <th>Produk</th>
-              {% if direct_checkout %}<th>Jumlah</th>{% endif %}
-              <th style="text-align:right;">Subtotal</th>
-              {% if direct_checkout %}<th></th>{% endif %}
-            </tr>
-          </thead>
-          <tbody id="checkoutItemsBody">
-            {% if direct_checkout %}
-              {% include "shop/_checkout_item_rows.html" %}
-            {% else %}
-              {% for item in display_items %}
-                <tr>
-                  <td>
-                    {{ item.name }}
-                    <span style="color:var(--gray-400);font-size:.85rem;">× {{ item.quantity }}</span>
-                  </td>
-                  <td style="text-align:right;font-weight:600;">{{ item.subtotal | currency }}</td>
-                </tr>
-              {% endfor %}
-            {% endif %}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td style="font-weight:700;padding-top:.85rem;border-top:2px solid var(--gray-200);">Total</td>
-              <td colspan="{{ 3 if direct_checkout else 1 }}"
-                  style="text-align:right;font-weight:700;font-size:1.15rem;color:var(--navy);
-                         padding-top:.85rem;border-top:2px solid var(--gray-200);">
-                <span id="checkoutTotal">{{ grand_total | currency }}</span>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+        <div class="checkout-table-wrap">
+          <table class="order-summary-table" aria-label="Items to purchase">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                {% if direct_checkout %}<th>Jumlah</th>{% endif %}
+                <th style="text-align:right;">Subtotal</th>
+                {% if direct_checkout %}<th></th>{% endif %}
+              </tr>
+            </thead>
+            <tbody id="checkoutItemsBody">
+              {% if direct_checkout %}
+                {% include "shop/_checkout_item_rows.html" %}
+              {% else %}
+                {% for item in display_items %}
+                  <tr>
+                    <td>
+                      {{ item.name }}
+                      <span style="color:var(--gray-400);font-size:.85rem;">× {{ item.quantity }}</span>
+                    </td>
+                    <td style="text-align:right;font-weight:600;">{{ item.subtotal | currency }}</td>
+                  </tr>
+                {% endfor %}
+              {% endif %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td style="font-weight:700;padding-top:.85rem;border-top:2px solid var(--gray-200);">Total</td>
+                <td colspan="{{ 3 if direct_checkout else 1 }}"
+                    style="text-align:right;font-weight:700;font-size:1.15rem;color:var(--navy);
+                           padding-top:.85rem;border-top:2px solid var(--gray-200);">
+                  <span id="checkoutTotal">{{ grand_total | currency }}</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
         {% if direct_checkout %}
           <div class="checkout-add-product">
